@@ -1,0 +1,12 @@
+{
+  "display_name": "렉 탐정 🔎",
+  "loading_order": 1000,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "담은 & ChatGPT",
+  "version": "1.0.0",
+  "auto_update": false,
+  "homePage": "https://github.com/foreverharibo-boop/SillyTavern-Lag-Detective"
+}

@@ -140,11 +140,29 @@ function mount() {
     if (document.getElementById(ID)) return true;
     const target = document.getElementById('extensions_settings2') || document.getElementById('extensions_settings');
     if (!target) return false;
-    panel = el('details', null, 'ld-panel'); panel.id = ID;
-    panel.append(el('summary', '🔎 렉 탐정'));
-    const body = el('div', null, 'ld-body'); panel.append(body);
+    panel = el('div', null, 'ld-panel'); panel.id = ID;
+    // Use SillyTavern's drawer contract so extension organizers can discover
+    // the title and content without moving a <summary> out of its <details>.
+    const drawer = el('div', null, 'inline-drawer'); panel.append(drawer);
+    const toggle = el('div', null, 'inline-drawer-toggle inline-drawer-header');
+    toggle.setAttribute('role', 'button'); toggle.tabIndex = 0;
+    toggle.setAttribute('aria-controls', `${ID}-body`);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.append(el('b', '렉 탐정'));
+    const icon = el('div', null, 'inline-drawer-icon fa-solid fa-circle-chevron-down down');
+    icon.setAttribute('aria-hidden', 'true'); toggle.append(icon);
+    // Mouse/touch toggling belongs to SillyTavern's delegated drawer handler.
+    toggle.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle.click(); }
+    });
+    toggle.addEventListener('click', () => {
+        toggle.setAttribute('aria-expanded', String(getComputedStyle(body).display === 'none'));
+    });
+    drawer.append(toggle);
+    const body = el('div', null, 'inline-drawer-content ld-body');
+    body.id = `${ID}-body`; body.style.display = 'none'; drawer.append(body);
     body.append(el('p', '타이핑이 버벅일 때 60초만 측정해 봐. 측정 중에는 결과 화면을 계속 갱신하지 않아.'));
-    const label = el('label', '측정 상황 '); const mode = el('select'); mode.dataset.ld = 'mode';
+    const label = el('label', '측정 상황', 'ld-mode'); const mode = el('select', null, 'text_pole'); mode.dataset.ld = 'mode';
     for (const text of ['타이핑만', '스크롤·메뉴', '생성·번역 중']) { const o = el('option', text); o.value = text; mode.append(o); }
     label.append(mode); body.append(label);
     const buttons = el('div', null, 'ld-buttons');
@@ -168,3 +186,4 @@ if (!mount()) {
     let retries = 0;
     const timer = setInterval(() => { if (mount() || ++retries >= 60) clearInterval(timer); }, 1000);
 }
+

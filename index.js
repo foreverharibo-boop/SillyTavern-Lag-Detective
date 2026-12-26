@@ -55,7 +55,13 @@ function start() {
     s.timer = setTimeout(() => stop('60초 측정 완료'), 60000);
     find('start').disabled = true; find('stop').disabled = false;
     find('save').disabled = true; find('export').disabled = true; find('mode').disabled = true;
-    status('측정 중 · 60초 뒤 자동 종료. 패널을 접고 평소 채팅 입력창에 글을 입력해 줘.');
+    const instructions = {
+        '타이핑만': '평소 채팅 입력창에 글을 입력해 줘.',
+        '스크롤·메뉴': '채팅을 스크롤하고 메뉴를 열고 닫아 줘.',
+        '생성·번역 중': '평소처럼 답장 생성이나 번역을 사용해 줘.',
+        '모두': '타이핑·스크롤·메뉴·생성·번역을 평소처럼 사용해 줘.',
+    };
+    status(`측정 중 · 60초 뒤 자동 종료. 패널을 접고 ${instructions[s.mode] || instructions['모두']}`);
 }
 function stop(reason = '측정 완료') {
     const s = active;
@@ -161,10 +167,11 @@ function mount() {
     drawer.append(toggle);
     const body = el('div', null, 'inline-drawer-content ld-body');
     body.id = `${ID}-body`; body.style.display = 'none'; drawer.append(body);
-    body.append(el('p', '타이핑이 버벅일 때 60초만 측정해 봐. 측정 중에는 결과 화면을 계속 갱신하지 않아.'));
+    body.append(el('p', '버벅이는 순간을 60초 동안 기록해. 렉을 자동으로 줄여주지는 않지만, 원인 후보를 비교하는 데 도움이 돼.'));
     const label = el('label', '측정 상황', 'ld-mode'); const mode = el('select', null, 'text_pole'); mode.dataset.ld = 'mode';
-    for (const text of ['타이핑만', '스크롤·메뉴', '생성·번역 중']) { const o = el('option', text); o.value = text; mode.append(o); }
+    for (const text of ['타이핑만', '스크롤·메뉴', '생성·번역 중', '모두']) { const o = el('option', text); o.value = text; mode.append(o); }
     label.append(mode); body.append(label);
+    body.append(el('p', '모든 항목에서 같은 성능 지표를 기록해. 선택한 상황은 보고서와 전후 비교를 구분하는 데 쓰여. 여러 동작을 섞어서 확인하려면 모두를 골라 줘.'));
     const buttons = el('div', null, 'ld-buttons');
     for (const [name, text, fn] of [['start', '60초 측정', start], ['stop', '측정 끝내기', () => stop()], ['save', '기준 저장', () => {
         try { sessionStorage.setItem(STORE, JSON.stringify(last)); status('기준을 저장했어. 의심 확장 하나를 끄고 새로고침 후 다시 측정해 줘.'); renderComparison(); }
@@ -177,7 +184,7 @@ function mount() {
     const result = el('div'); result.dataset.ld = 'results'; body.append(result);
     body.append(el('h4', '확장 끄기 전후 비교'));
     const compare = el('div'); compare.dataset.ld = 'comparison'; body.append(compare);
-    const clear = el('button', '저장한 기준 지우기', 'menu_button'); clear.type = 'button'; clear.addEventListener('click', () => { try { sessionStorage.removeItem(STORE); renderComparison(); } catch { status('저장소에 접근할 수 없어.'); } }); body.append(clear);
+    const clear = el('button', '저장한 기준 지우기', 'menu_button ld-clear'); clear.type = 'button'; clear.addEventListener('click', () => { try { sessionStorage.removeItem(STORE); renderComparison(); } catch { status('저장소에 접근할 수 없어.'); } }); body.append(clear);
     body.append(el('p', '확장을 끄는 작업은 실리 확장 관리에서 직접 해 줘. 진단기는 확장 설정이나 대화를 수정하지 않아. 입력 내용은 수집하지 않고 시간과 코드 경로만 기록해. 기준은 이 탭의 세션 저장소에 보관돼.'));
     target.append(panel); renderComparison(); return true;
 }
